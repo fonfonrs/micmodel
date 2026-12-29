@@ -17,7 +17,7 @@ namespace
         float meanSquare = 0.0f;
         for (int c = 0; c < b.getNumChannels(); ++c)
         {
-            const float r = b.getRMSValue (c, 0, numSamples);
+            const float r = b.getRMSLevel (c, 0, numSamples);
             meanSquare += r * r;
         }
         return std::sqrt (meanSquare / (float) b.getNumChannels());

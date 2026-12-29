@@ -67,14 +67,14 @@ bool PresetManager::applyFactory (const juce::String& name)
 
 juce::String PresetManager::sanitize (const juce::String& name)
 {
-    const juce::String trimmed = name.trim();
+    const auto trimmed = name.trim();
     juce::String out;
 
     for (int i = 0; i < trimmed.length(); ++i)
     {
-        const juce_wchar ch = trimmed[i];
-        const bool keep = juce::CharacterFunctions::isLetterOrDigit (ch)
-                          || ch == ' ' || ch == '-' || ch == '_';
+        auto ch = trimmed[i];
+        bool keep = juce::CharacterFunctions::isLetterOrDigit (ch)
+                    || ch == ' ' || ch == '-' || ch == '_';
         out += keep ? juce::String::charToString (ch) : juce::String ("_");
     }
 
