@@ -57,10 +57,14 @@ jobs:
         run: |
           $bin = Get-ChildItem -Path dist -Recurse -File -Filter "*.vst3" | Select-Object -First 1
           if (-not $bin) { throw "Binario .vst3 nao encontrado em dist" }
-          Write-Host "Binario verificado: $($bin.FullName)"
-          $hasBuild3 = Select-String -Path $bin.FullName -Pattern "build 3" -SimpleMatch -Quiet
-          $hasOld    = Select-String -Path $bin.FullName -Pattern "Gen" -SimpleMatch -Quiet
+          $bytes = [IO.File]::ReadAllBytes($bin.FullName)
+          $latin = [Text.Encoding]::GetEncoding(28591).GetString($bytes)
+          $utf16 = [Text.Encoding]::Unicode.GetString($bytes)
+          $hasBuild3 = $latin.Contains("build 3") -or $utf16.Contains("build 3")
+          $hasNewName = $latin.Contains("Generico") -or $utf16.Contains("Generico")
+          Write-Host "Binario: $($bin.FullName) ($($bytes.Length) bytes)"
           Write-Host "Contem 'build 3': $hasBuild3"
+          Write-Host "Contem 'Generico' (nome novo): $hasNewName"
           if (-not $hasBuild3) { throw "O binario compilado NAO contem 'build 3' - o codigo antigo foi compilado" }
 
       - name: Upload artifact
