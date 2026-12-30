@@ -26,7 +26,12 @@ jobs:
 
       - name: Run automated tests
         shell: pwsh
-        run: '& ".\build\MicModelEngineTests_artefacts\Release\MicModel Engine Tests.exe"'
+        run: |
+          $exe = Get-ChildItem -Path build -Recurse -Filter "MicModel Engine Tests.exe" | Select-Object -First 1
+          if (-not $exe) { throw "Executavel de testes nao encontrado" }
+          Write-Host "Rodando testes: $($exe.FullName)"
+          & $exe.FullName
+          if ($LASTEXITCODE -ne 0) { throw "Testes falharam (exit code $LASTEXITCODE)" }
 
       - name: Verify VST3 artifact exists
         shell: pwsh
