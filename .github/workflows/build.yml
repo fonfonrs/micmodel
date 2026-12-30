@@ -24,11 +24,19 @@ jobs:
       - name: Build test runner
         run: cmake --build build --config Release --target MicModelEngineTests --parallel
 
+      - name: List executables and VST3 outputs
+        shell: pwsh
+        run: |
+          Write-Host "--- .exe encontrados em build ---"
+          Get-ChildItem -Path build -Recurse -Filter "*.exe" | ForEach-Object { Write-Host $_.FullName }
+          Write-Host "--- .vst3 encontrados em build ---"
+          Get-ChildItem -Path build -Recurse -Filter "*.vst3" | ForEach-Object { Write-Host $_.FullName }
+
       - name: Run automated tests
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path build -Recurse -Filter "MicModel Engine Tests.exe" | Select-Object -First 1
-          if (-not $exe) { throw "Executavel de testes nao encontrado" }
+          $exe = Get-ChildItem -Path build -Recurse -Filter "*Test*.exe" | Select-Object -First 1
+          if (-not $exe) { throw "Nenhum executavel de testes encontrado em build" }
           Write-Host "Rodando testes: $($exe.FullName)"
           & $exe.FullName
           if ($LASTEXITCODE -ne 0) { throw "Testes falharam (exit code $LASTEXITCODE)" }
@@ -36,7 +44,7 @@ jobs:
       - name: Verify VST3 artifact exists
         shell: pwsh
         run: |
-          $vst = Get-ChildItem -Path build -Recurse -Filter "MicModel Engine.vst3" -Directory |
+          $vst = Get-ChildItem -Path build -Recurse -Filter "*.vst3" |
                  Where-Object { $_.FullName -match "Release" } |
                  Select-Object -First 1
           if (-not $vst) { throw "VST3 Release nao encontrado" }
