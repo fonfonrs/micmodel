@@ -134,7 +134,7 @@ void MicModelEditor::paint (juce::Graphics& g)
 
     g.setColour (juce::Colour (0xff4fc3f7));
     g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
-    g.drawText ("MicModel Engine", 32, 26, 400, 30, juce::Justification::left);
+    g.drawText ("MicModel Engine  build 3", 32, 26, 600, 30, juce::Justification::left);
 
     // Medidores simples de entrada e saída
     const auto meter = [&g] (float level, int x, const char* label)
