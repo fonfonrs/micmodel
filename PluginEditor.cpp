@@ -104,6 +104,12 @@ void MicModelEditor::addSlider (juce::Slider& s, const char* paramId, const juce
 {
     s.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     s.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 70, 18);
+    s.setColour (juce::Slider::rotarySliderFillColourId,    juce::Colour (0xff4fc3f7));
+    s.setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xff3a4048));
+    s.setColour (juce::Slider::thumbColourId,               juce::Colour (0xffe6e6e6));
+    s.setColour (juce::Slider::textBoxTextColourId,         juce::Colours::lightgrey);
+    s.setColour (juce::Slider::textBoxBackgroundColourId,   juce::Colour (0xff1d2127));
+    s.setColour (juce::Slider::textBoxOutlineColourId,      juce::Colours::transparentBlack);
     addAndMakeVisible (s);
     sliderAtts.push_back (std::make_unique<SliderAtt> (processor.apvts, paramId, s));
 
@@ -111,6 +117,8 @@ void MicModelEditor::addSlider (juce::Slider& s, const char* paramId, const juce
     labels.push_back (std::make_unique<juce::Label> ());
     labels.back()->setText (label, juce::dontSendNotification);
     labels.back()->setJustificationType (juce::Justification::centred);
+    labels.back()->setColour (juce::Label::textColourId, juce::Colours::lightgrey);
+    labels.back()->setFont (juce::FontOptions (12.0f));
     addAndMakeVisible (*labels.back());
 }
 

@@ -27,7 +27,7 @@ juce_add_plugin(MicModelEngine
     PLUGIN_MANUFACTURER_CODE Mmdl
     PLUGIN_CODE             Mmd1
     FORMATS                 VST3
-    PRODUCT_NAME            "MicModel Engine"
+    PRODUCT_NAME            "MicModel Engine B3"
     VST3_CATEGORIES         "Fx" "Tools"
 )
 
