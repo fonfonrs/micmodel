@@ -105,3 +105,7 @@ target_link_libraries(MicModelEngineTests PRIVATE
     juce::juce_recommended_config_flags
     juce::juce_recommended_warning_flags
 )
+
+# Codificação UTF-8 para evitar acentos quebrados
+target_compile_options(MicModelEngine PRIVATE /utf-8)
+target_compile_options(MicModelEngineTests PRIVATE /utf-8)

@@ -1,0 +1,65 @@
+name: Build MicModel Engine
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure (CMake, Visual Studio 2022, x64)
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build Release (VST3)
+        run: cmake --build build --config Release --target MicModelEngine_VST3 --parallel
+
+      - name: Build test runner
+        run: cmake --build build --config Release --target MicModelEngineTests --parallel
+
+      - name: List executables and VST3 outputs
+        shell: pwsh
+        run: |
+          Write-Host "--- .exe encontrados em build ---"
+          Get-ChildItem -Path build -Recurse -Filter "*.exe" | ForEach-Object { Write-Host $_.FullName }
+          Write-Host "--- .vst3 encontrados em build ---"
+          Get-ChildItem -Path build -Recurse -Filter "*.vst3" | ForEach-Object { Write-Host $_.FullName }
+
+      - name: Run automated tests
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path build -Recurse -Filter "*Test*.exe" | Select-Object -First 1
+          if (-not $exe) { throw "Nenhum executavel de testes encontrado em build" }
+          Write-Host "Rodando testes: $($exe.FullName)"
+          & $exe.FullName
+          if ($LASTEXITCODE -ne 0) { throw "Testes falharam (exit code $LASTEXITCODE)" }
+
+      - name: Verify VST3 artifact exists
+        shell: pwsh
+        run: |
+          $vst = Get-ChildItem -Path build -Recurse -Filter "*.vst3" |
+                 Where-Object { $_.FullName -match "Release" } |
+                 Select-Object -First 1
+          if (-not $vst) { throw "VST3 Release nao encontrado" }
+          Write-Host "VST3 encontrado em: $($vst.FullName)"
+          echo "VST_PATH=$($vst.FullName)" >> $env:GITHUB_ENV
+
+      - name: Package ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path "$env:VST_PATH" -DestinationPath "dist/MicModelEngine-VST3-Windows-x64.zip" -Force
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MicModelEngine-VST3-Windows-x64
+          path: dist/MicModelEngine-VST3-Windows-x64.zip
+          if-no-files-found: error
