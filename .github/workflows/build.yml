@@ -52,6 +52,17 @@ jobs:
           Get-ChildItem dist | ForEach-Object { Write-Host $_.Name }
           Write-Host "Commit: $env:GITHUB_SHA"
 
+      - name: Check build marker inside the compiled binary
+        shell: pwsh
+        run: |
+          $bin = Get-ChildItem -Path dist -Recurse -File -Filter "*.vst3" | Select-Object -First 1
+          if (-not $bin) { throw "Binario .vst3 nao encontrado em dist" }
+          Write-Host "Binario verificado: $($bin.FullName)"
+          $hasBuild3 = Select-String -Path $bin.FullName -Pattern "build 3" -SimpleMatch -Quiet
+          $hasOld    = Select-String -Path $bin.FullName -Pattern "Gen" -SimpleMatch -Quiet
+          Write-Host "Contem 'build 3': $hasBuild3"
+          if (-not $hasBuild3) { throw "O binario compilado NAO contem 'build 3' - o codigo antigo foi compilado" }
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
