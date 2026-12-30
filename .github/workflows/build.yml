@@ -25,7 +25,8 @@ jobs:
         run: cmake --build build --config Release --target MicModelEngineTests --parallel
 
       - name: Run automated tests
-        run: '& "build\MicModelEngineTests_artefacts\Release\MicModel Engine Tests.exe"'
+        shell: pwsh
+        run: '& ".\build\MicModelEngineTests_artefacts\Release\MicModel Engine Tests.exe"'
 
       - name: Verify VST3 artifact exists
         shell: pwsh
